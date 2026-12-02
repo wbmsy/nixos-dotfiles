@@ -1,0 +1,25 @@
+name: Flake Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  check:
+    name: Nix Flake Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@main
+
+      - name: Show flake outputs
+        run: nix flake show --no-write-lock-file
+
+      - name: Check flake evaluation
+        run: nix flake check --no-build --no-write-lock-file

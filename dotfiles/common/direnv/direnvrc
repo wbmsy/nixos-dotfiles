@@ -1,0 +1,11 @@
+# nix-direnv を読み込む（use flake / use nix を高速・キャッシュ有効にする）
+for _nix_direnv_rc in \
+  "/etc/profiles/per-user/${USER}/share/nix-direnv/direnvrc" \
+  "${HOME}/.nix-profile/share/nix-direnv/direnvrc"
+do
+  if [ -f "${_nix_direnv_rc}" ]; then
+    source "${_nix_direnv_rc}"
+    break
+  fi
+done
+unset _nix_direnv_rc

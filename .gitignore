@@ -1,0 +1,21 @@
+# Nix / direnv
+result
+result-*
+.direnv/
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editors & temporary files
+*~
+*.swp
+*.swo
+*.bak
+*.tmp
+
+# Local overrides & secrets
+.env
+.env.*
+*.local
