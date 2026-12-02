@@ -111,7 +111,7 @@ NixOS（Nix Flakes / Home Manager / NixOS-WSL）によるシステム設定お�
 ### 1. リポジトリの取得
 
 ```bash
-git clone <your-repo-url> ~/.dotfiles
+git clone https://github.com/wbmsy/nixos-dotfiles.git ~/.dotfiles
 cd ~/.dotfiles
 ```
 
