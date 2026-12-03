@@ -84,19 +84,25 @@ NixOS（Nix Flakes / Home Manager / NixOS-WSL）によるシステム設定お�
 │       │       │   ├── lazy.lua
 │       │       │   └── options.lua
 │       │       └── plugins/
+│       │           ├── colorscheme.lua
 │       │           ├── example.lua
 │       │           ├── lsp.lua
-│       │           └── nix.lua
+│       │           ├── nix.lua
+│       │           └── snacks.lua
 │       ├── starship/starship.toml
 │       └── zsh/.zshrc
+│   └── desktop/                        # デスクトップ（GUI）ホスト専用の dotfiles
+│       └── wezterm/
+│           └── wezterm.lua
 ├── modules/
 │   ├── common.nix                      # 全ホスト共通の NixOS システム設定
-│   └── home-common.nix                 # 全ホスト共通の Home Manager 設定（パッケージ導入 & リンク定義）
+│   ├── home-common.nix                 # 全ホスト共通の Home Manager 設定（CLI パッケージ & リンク定義）
+│   └── home-desktop.nix                # デスクトップ（GUI）向け Home Manager 設定（WezTerm & フォント）
 └── hosts/
     ├── wsl/
     │   ├── configuration.nix           # WSL 環境固有のシステム設定・HM ユーザー紐付け
     │   └── home.nix                    # WSL 環境固有の Home Manager 設定
-    └── others/                         # WSL 以外の環境（実機・VM 等）向けの拡張用ディレクトリ
+    └── others/                         # WSL 以外の環境（desktop / server 等）向けのコピー用雛形
         ├── configuration.nix
         ├── hardware-configuration.nix
         └── home.nix
@@ -285,8 +291,10 @@ nix store optimise
 
 ### 1. ホスト用ディレクトリの準備
 
+雛形である `hosts/others/` を目的のホスト名（例: `desktop` や `server`）へコピーします。
+
 ```bash
-mkdir -p ~/.dotfiles/hosts/<hostname>
+cp -r ~/.dotfiles/hosts/others ~/.dotfiles/hosts/<hostname>
 ```
 
 対象マシン上でハードウェア設定を生成（または `/etc/nixos/hardware-configuration.nix` をコピー）します。
@@ -295,10 +303,10 @@ mkdir -p ~/.dotfiles/hosts/<hostname>
 nixos-generate-config --show-hardware-config > ~/.dotfiles/hosts/<hostname>/hardware-configuration.nix
 ```
 
-### 2. `configuration.nix` と `home.nix` の作成
+### 2. `configuration.nix` と `home.nix` の調整
 
-- `hosts/<hostname>/configuration.nix`: ホスト固有のシステム設定（ブートローダー、ネットワーク、Home Manager の紐付け、`system.stateVersion` 等）を記述します。
-- `hosts/<hostname>/home.nix`: `../../modules/home-common.nix` を `imports` し、対象ユーザー名・ホームディレクトリ・`home.stateVersion` を記述します。
+- `hosts/<hostname>/configuration.nix`: ホスト名（`networking.hostName`）、ブートローダー、ネットワーク、Home Manager の紐付け（`home-manager.users.<user>`）、`system.stateVersion` 等を環境に合わせて設定します。
+- `hosts/<hostname>/home.nix`: `../../modules/home-common.nix` に加え、**デスクトップ（GUI）環境で WezTerm 等を使う場合のみ `../../modules/home-desktop.nix` のコメントを解除**します（`server` や `wsl` には含めません）。ユーザー名・ホームディレクトリ・`home.stateVersion` も環境に合わせて設定してください。
 
 > **Important**  
 > `system.stateVersion` および `home.stateVersion` は「初回インストール時のバージョン」を示す識別子です。一度設定した後は、OS や `nixpkgs` をアップデートしても原則変更しないでください。

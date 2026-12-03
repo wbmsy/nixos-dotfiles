@@ -31,17 +31,20 @@ AI エージェントが毎回 `find` や `ls` でディレクトリ構成を探
 │       │   ├── stylua.toml             # StyLua フォーマッタ設定
 │       │   └── lua/
 │       │       ├── config/             # LazyVim 基本設定（options, keymaps, autocmds, lazy）
-│       │       └── plugins/            # カスタムプラグイン定義（nix.lua, lsp.lua 等）
+│       │       └── plugins/            # カスタムプラグイン定義（colorscheme.lua, nix.lua, lsp.lua, snacks.lua 等）
 │       ├── starship/starship.toml      # ~/.config/starship.toml
 │       └── zsh/.zshrc                  # ~/.zshrc
-├── modules/                            # 全ホスト共通の Nix モジュール
+│   └── desktop/                        # デスクトップ（GUI）ホスト向けの dotfiles（WSL では未使用）
+│       └── wezterm/wezterm.lua         # ~/.config/wezterm/wezterm.lua
+├── modules/                            # Nix モジュール
 │   ├── common.nix                      # OS 共通設定（Nix/Flakes, GC, timezone, zsh 有効化）
-│   └── home-common.nix                 # Home Manager 共通設定（パッケージ導入・dotfile リンク）
+│   ├── home-common.nix                 # Home Manager 共通設定（CLI パッケージ・dotfile リンク）
+│   └── home-desktop.nix                # Home Manager デスクトップ向け設定（WezTerm・Nerd Font 等）
 └── hosts/                              # ホスト（デバイス）固有の設定
     ├── wsl/
     │   ├── configuration.nix           # WSL 固有の OS 設定・HM ユーザー紐付け（nixos）
-    │   └── home.nix                    # WSL 固有の Home Manager 設定
-    └── others/                         # WSL 以外のホスト追加用の雛形
+    │   └── home.nix                    # WSL 固有の Home Manager 設定（home-common のみ読込）
+    └── others/                         # WSL 以外のホスト（desktop / server）追加用のコピー雛形
         ├── configuration.nix
         ├── hardware-configuration.nix
         └── home.nix
@@ -51,8 +54,9 @@ AI エージェントが毎回 `find` や `ls` でディレクトリ構成を探
 
 | 目的 | 編集するファイル | 反映方法 |
 | :--- | :--- | :--- |
-| 既存アプリの設定変更（zsh, git, nvim, starship, direnv） | `dotfiles/common/...` 配下の該当ファイル | 即時反映（ビルド不要） |
+| 既存アプリの設定変更（zsh, git, nvim, starship, direnv, wezterm） | `dotfiles/common/...` または `dotfiles/desktop/...` 配下の該当ファイル | 即時反映（ビルド不要） |
 | 共通パッケージの追加 / 新しい dotfile リンクの追加 | `modules/home-common.nix` | `nixos-rebuild switch` |
+| 非 WSL（デスクトップ/GUI）向けパッケージ / dotfile リンクの追加 | `modules/home-desktop.nix` | `nixos-rebuild switch` |
 | WSL 固有のパッケージ追加 / dotfile 上書き・追加 | `hosts/wsl/home.nix`（実体は `dotfiles/wsl/` 等に配置） | `nixos-rebuild switch` |
 | OS 共通設定（Nix 設定、サービス、システムパッケージ等） | `modules/common.nix` | `nixos-rebuild switch` |
 | WSL 固有の OS 設定 | `hosts/wsl/configuration.nix` | `nixos-rebuild switch` |
